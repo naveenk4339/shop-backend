@@ -53,6 +53,7 @@ On startup, unexpired sessions from older databases are converted to hashes with
 | POST   | `/api/logout`           | yes  | Ends the session                               |
 | GET    | `/api/me`               | yes  | Current user                                   |
 | GET    | `/api/products`         | no   | All products (name, category, price, listPrice, rating, reviewCount, highlights) |
+| GET    | `/api/products/suggest?q=&category=` | no | Search-as-you-type: up to 6 `{ id, name, category, price, emoji }` whose name contains `q` (2–50 characters; best matches first) |
 | GET    | `/api/cart`             | yes  | Current user's cart                            |
 | PUT    | `/api/cart/:productId`  | yes  | `{ qty }` sets quantity 0–10 (0 removes)       |
 | DELETE | `/api/cart`             | yes  | Empties the cart                               |
