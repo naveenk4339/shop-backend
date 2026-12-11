@@ -74,6 +74,8 @@ test('names that start with the text come first, then a word that starts with it
     'Medium Roast Whole Bean Coffee, 2 lb',
     'Non-Stick Frying Pan, 12 inch',
   ]);
+  // "bl": Bluetooth (word start) beats Tumbler (inside a word), even though "I" sorts before "P".
+  assert.deepEqual(names((await suggest('bl')).data), ['Portable Bluetooth Speaker, Waterproof', 'Insulated Stainless Steel Tumbler, 32 oz']);
 });
 
 test('returns at most 6 suggestions', async () => {
