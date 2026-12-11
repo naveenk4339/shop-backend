@@ -125,6 +125,31 @@ app.get('/api/products', (req, res) => {
   res.json(products.map((p) => ({ ...p, highlights: JSON.parse(p.highlights) })));
 });
 
+// Search-as-you-type: up to 6 products whose name contains the text, best matches first
+// (name starts with it, then a word starts with it, then anywhere). Public, like /products.
+const SUGGEST_LIMIT = 6;
+const MAX_QUERY = 50;
+const suggestQuery = db.prepare(
+  `SELECT id, name, category, price, emoji FROM products
+   WHERE name LIKE @anywhere ESCAPE '\\' AND (@category = '' OR category = @category)
+   ORDER BY CASE
+              WHEN name LIKE @prefix ESCAPE '\\' THEN 0
+              WHEN name LIKE @wordStart ESCAPE '\\' THEN 1
+              ELSE 2
+            END, name
+   LIMIT ${SUGGEST_LIMIT}`
+);
+
+app.get('/api/products/suggest', (req, res) => {
+  const q = String(req.query.q ?? '').trim();
+  const category = String(req.query.category ?? '');
+  if (q.length > MAX_QUERY) return res.status(400).json({ error: `Search text can be at most ${MAX_QUERY} characters.` });
+  if (q.length < 2) return res.json([]); // one letter matches almost everything
+  // % and _ are LIKE wildcards: escape them so "100%" means a literal percent sign.
+  const text = q.replace(/[\\%_]/g, '\\$&');
+  res.json(suggestQuery.all({ anywhere: `%${text}%`, prefix: `${text}%`, wordStart: `% ${text}%`, category }));
+});
+
 app.get('/api/cart', requireAuth, (req, res) => {
   res.json(getCart(req.user.id));
 });
